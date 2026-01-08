@@ -19,7 +19,7 @@ namespace Controls.States
         protected override void OnAttackInput(InputAction.CallbackContext _)
         {
             var actionManager = _stateMachine.GetComponent<CharacterActionManager>();
-            _stateMachine.PushState(StatesHelper.GetAttackStateToChangeTo(actionManager), this);
+            _stateMachine.SetState(StatesHelper.GetAttackStateToChangeTo(actionManager, GetType()));
         }
     }   
 }

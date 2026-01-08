@@ -58,7 +58,7 @@ namespace Controls.States
         protected virtual void OnAttackInput(InputAction.CallbackContext _)
         {
             var actionManager = _stateMachine.GetComponent<CharacterActionManager>();
-            _stateMachine.SetState(StatesHelper.GetAttackStateToChangeTo(actionManager));
+            _stateMachine.SetState(StatesHelper.GetAttackStateToChangeTo(actionManager, GetType()));
         }
 
         private void OnJumpInput(InputAction.CallbackContext _)
