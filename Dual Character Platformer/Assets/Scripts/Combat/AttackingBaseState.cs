@@ -6,6 +6,7 @@ namespace Controls.States
     {
         protected bool WillCombo;
         protected float CurrentDuration;
+        protected abstract bool IsGrounded { get; }
     
         public override void OnUpdate()
         {

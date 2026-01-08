@@ -8,6 +8,7 @@ namespace Controls.States
     {
         private PlayerControls _playerControls;
         private CharacterActionManager _actionManager;
+        protected override bool IsGrounded => true;
 
         public override void OnEnter(StateMachine stateMachine)
         {
