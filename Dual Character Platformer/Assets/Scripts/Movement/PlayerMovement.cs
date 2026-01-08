@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Movement
@@ -13,6 +14,8 @@ namespace Movement
         [SerializeField] private float _fallingGravity;
         
         [SerializeField] private CircleCollider2D _circleCollider;
+
+        public event Action<bool> OnGroundedValueChanged;
 
         private float _moveX;
            
@@ -64,11 +67,23 @@ namespace Movement
             _rigidbody.linearVelocityY = -FallingSpeedCorrected;
         }
 
+        public void StopAllMovement()
+        {
+            _rigidbody.linearVelocity = Vector2.zero;
+        }
+
         public bool UpdateIsGrounded()
         {
             const string groundLayerName = "Ground";
             var raycast = Physics2D.Raycast(transform.position, Vector2.down, GroundedCheckDistance, LayerMask.GetMask(groundLayerName));
+            
+            bool previousIsGrounded = _isGrounded;
             _isGrounded = raycast.collider != null;
+
+            if (previousIsGrounded != _isGrounded)
+            {
+                OnGroundedValueChanged?.Invoke(_isGrounded);
+            }
             
             return _isGrounded;
         }
