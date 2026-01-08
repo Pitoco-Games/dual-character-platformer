@@ -1,54 +1,76 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-public class StateMachine : MonoBehaviour
+namespace Controls.States
 {
-    public string customName;
-
-    private State mainState = new PlayerIdleState();
-
-    public State CurrentState { get; private set; }
-
-    private void Awake()
+    public class StateMachine : MonoBehaviour
     {
-        SetStateToMain();
-    }
+        public string customName;
 
-    void Update()
-    {
-        if (CurrentState != null)
+        private State _mainState = new PlayerIdleState();
+        private Stack<State> _stateStack = new (); 
+
+        public State CurrentState { get; private set; }
+
+        private void Awake()
         {
-            CurrentState.OnUpdate();
+            SetStateToMain();
         }
-    }
+
+        void Update()
+        {
+            if (CurrentState != null)
+            {
+                CurrentState.OnUpdate();
+            }
+        }
     
-    private void LateUpdate()
-    {
-        if (CurrentState != null)
+        private void LateUpdate()
         {
-            CurrentState.OnLateUpdate();
+            if (CurrentState != null)
+            {
+                CurrentState.OnLateUpdate();
+            }
         }
-    }
 
-    private void FixedUpdate()
-    {
-        if (CurrentState != null)
+        private void FixedUpdate()
         {
-            CurrentState.OnFixedUpdate();
+            if (CurrentState != null)
+            {
+                CurrentState.OnFixedUpdate();
+            }
         }
-    }
     
-    public void SetState(State _newState)
-    {
-        if (CurrentState != null)
+        public void SetState(State newState)
         {
-            CurrentState.OnExit();
+            if (CurrentState != null)
+            {
+                CurrentState.OnExit();
+            }
+            CurrentState = newState;
+            CurrentState.OnEnter(this);
         }
-        CurrentState = _newState;
-        CurrentState.OnEnter(this);
-    }
     
-    public void SetStateToMain()
-    {
-        SetState(mainState);
+        public void SetStateToMain()
+        {
+            SetState(_mainState);
+        }
+
+        public void PushState(State newState, State currentState)
+        {
+            _stateStack.Push(currentState);
+            SetState(newState);
+        }
+
+        public void PopState()
+        {
+            State stackedState = _stateStack.Pop();
+            SetState(stackedState);
+        }
+
+        public bool HasStackedStates()
+        {
+            return _stateStack.Count > 0;
+        }
     }
 }

@@ -1,38 +1,56 @@
+using Combat;
+using Movement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerIdleState : State
+namespace Controls.States
 {
-    private PlayerControls _playerControls;
-    private CharacterActionManager _actionManager;
-
-    public override void OnEnter(StateMachine stateMachine)
+    public class PlayerIdleState : State
     {
-        Debug.Log("Entering PlayerIdleState");
-        base.OnEnter(stateMachine);
-        
-        _playerControls = stateMachine.GetComponent<PlayerControls>();
-        _actionManager = GetComponentFromStateMachine<CharacterActionManager>();
-        
-        
-        _playerControls.AttackAction.performed += OnAttackInput;
-    }
+        private PlayerControls _playerControls;
+        private CharacterActionManager _actionManager;
 
-    private void OnAttackInput(InputAction.CallbackContext _)
-    {
-        if (_actionManager.IsMeleeCharacter)
+        public override void OnEnter(StateMachine stateMachine)
         {
-            _stateMachine.SetState(new MeleeAttackState());
+            base.OnEnter(stateMachine);
+            
+            _playerControls = stateMachine.GetComponent<PlayerControls>();
+            
+            if (!stateMachine.GetComponent<PlayerMovement>().UpdateIsGrounded())
+            {
+                _stateMachine.SetState(new PlayerFallingState());
+            }
+        
+            _actionManager = stateMachine.GetComponent<CharacterActionManager>();
+            
+            _playerControls.MovementAction.performed += OnMovementInput;
+            _playerControls.AttackAction.performed += OnAttackInput;
+            _playerControls.JumpAction.performed += OnJumpInput;
         }
-        else
-        {
-            //Set ranged attack state
-        }
-    }
 
-    public override void OnExit()
-    {
-        base.OnExit();
-        _playerControls.AttackAction.performed -= OnAttackInput;
+        private void OnMovementInput(InputAction.CallbackContext _)
+        {
+            _stateMachine.SetState(new PlayerMovingState());
+        }
+
+        private void OnAttackInput(InputAction.CallbackContext _)
+        {
+            var actionManager = _stateMachine.GetComponent<CharacterActionManager>();
+            _stateMachine.SetState(StatesHelper.GetAttackStateToChangeTo(actionManager));
+        }
+
+        private void OnJumpInput(InputAction.CallbackContext _)
+        {
+            _stateMachine.SetState(new PlayerJumpingState());
+        }
+
+        public override void OnExit()
+        {
+            base.OnExit();
+            
+            _playerControls.MovementAction.performed -= OnMovementInput;
+            _playerControls.AttackAction.performed -= OnAttackInput;
+            _playerControls.JumpAction.performed -= OnJumpInput;
+        }
     }
 }

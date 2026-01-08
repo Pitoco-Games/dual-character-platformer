@@ -1,12 +1,15 @@
 using UnityEngine;
 
-public abstract class AttackingBaseState : State
+namespace Controls.States
 {
-    protected bool WillCombo;
-    protected float CurrentDuration;
-    
-    public override void OnUpdate()
+    public abstract class AttackingBaseState : State
     {
-        CurrentDuration += Time.deltaTime;
+        protected bool WillCombo;
+        protected float CurrentDuration;
+    
+        public override void OnUpdate()
+        {
+            CurrentDuration += Time.deltaTime;
+        }
     }
 }

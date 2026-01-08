@@ -1,14 +1,17 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Character_MeleeAttack_x", menuName = "ScriptableObjects/MoveEffects/MeleeAttack")]
-public class MeleeAttackEffect : BaseAttackMoveEffect
+namespace Combat.MoveEffects
 {
-    public override void Execute(Collider2D[] targets)
+    [CreateAssetMenu(fileName = "Character_MeleeAttack_x", menuName = "ScriptableObjects/MoveEffects/MeleeAttack")]
+    public class MeleeAttackEffect : BaseAttackMoveEffect
     {
-        Debug.Log($"Melee attack! Dealt {Damage} damage");
-        foreach (Collider2D target in targets)
+        public override void Execute(Collider2D[] targets)
         {
-            target.GetComponent<Health>().ChangeHealth(-Damage);
+            Debug.Log($"Melee attack! Dealt {Damage} damage");
+            foreach (Collider2D target in targets)
+            {
+                target.GetComponent<Health>().ChangeHealth(-Damage);
+            }
         }
     }
 }

@@ -1,40 +1,44 @@
 using System.Collections.Generic;
+using Combat.MoveEffects;
 using UnityEngine;
 
-public class CharacterActionManager : MonoBehaviour
+namespace Combat
 {
-    [SerializeField] private List<BaseAttackMoveEffect> _comboSequence;
-    [SerializeField] private Transform _attackPositionTransform;
-    [SerializeField] private LayerMask _layersToIgnore;
-    [SerializeField] private bool _isMeleeCharacter;
-    
-    
-    private int _comboIndex = 0;
-    public BaseAttackMoveEffect CurrentAttackMoveEffect => _comboSequence[_comboIndex];
-    public bool IsMeleeCharacter => _isMeleeCharacter; 
-        
-    public void DoMeleeAttack()
+    public class CharacterActionManager : MonoBehaviour
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(_attackPositionTransform.position, CurrentAttackMoveEffect.AttackSize, ~_layersToIgnore);
+        [SerializeField] private List<BaseAttackMoveEffect> _comboSequence;
+        [SerializeField] private Transform _attackPositionTransform;
+        [SerializeField] private LayerMask _layersToIgnore;
+        [SerializeField] private bool _isMeleeCharacter;
+    
+    
+        private int _comboIndex = 0;
+        public BaseAttackMoveEffect CurrentAttackMoveEffect => _comboSequence[_comboIndex];
+        public bool IsMeleeCharacter => _isMeleeCharacter; 
         
-        CurrentAttackMoveEffect.Execute(hits);
+        public void DoMeleeAttack()
+        {
+            Collider2D[] hits = Physics2D.OverlapCircleAll(_attackPositionTransform.position, CurrentAttackMoveEffect.AttackSize, ~_layersToIgnore);
         
-        _comboIndex++;
-        if (_comboIndex == _comboSequence.Count)
+            CurrentAttackMoveEffect.Execute(hits);
+        
+            _comboIndex++;
+            if (_comboIndex == _comboSequence.Count)
+            {
+                _comboIndex = 0;
+            }
+        }
+
+        public void ResetCombo()
         {
             _comboIndex = 0;
         }
-    }
 
-    public void ResetCombo()
-    {
-        _comboIndex = 0;
-    }
-
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(_attackPositionTransform.position,
-            CurrentAttackMoveEffect.AttackSize);
+        private void OnDrawGizmos()
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(_attackPositionTransform.position,
+                CurrentAttackMoveEffect.AttackSize);
+        }
     }
 }
