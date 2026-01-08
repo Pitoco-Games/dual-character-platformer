@@ -96,7 +96,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerControls
   _movement: {fileID: 8752817911782119742}
-  _actionManager: {fileID: 9024118874113470475}
 --- !u!114 &8752817911782119742
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -129,10 +128,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e6aa106787ccebb8bbd11ece29ca6da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterActionManager
+  _playerMovement: {fileID: 8752817911782119742}
   _comboSequence:
   - {fileID: 11400000, guid: fcd8676ae76565cc290e9aa1c1dddc63, type: 2}
   - {fileID: 11400000, guid: e8bc0e5d89f027e55a0284b29f530311, type: 2}
   - {fileID: 11400000, guid: 2c7bbb89a0d4e61aa9e23b0d1b6b7f0c, type: 2}
+  _airComboSequence:
+  - {fileID: 11400000, guid: 3cd2b92e75dae6d4f9b83aa1f690e9ca, type: 2}
+  - {fileID: 11400000, guid: 007ac68a43edf0aa9a99e01e3668d915, type: 2}
+  - {fileID: 11400000, guid: a71769fdea88b7747bef0f3386a6c16f, type: 2}
   _attackPositionTransform: {fileID: 1977227865027031983}
   _layersToIgnore:
     serializedVersion: 2
