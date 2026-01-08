@@ -7,7 +7,7 @@ namespace Controls.States
     public class MeleeAttackState : AttackingBaseState
     {
         private PlayerControls _playerControls;
-        private CharacterActionManager _actionManager;
+        protected CharacterActionManager _actionManager;
         protected override bool IsGrounded => true;
 
         public override void OnEnter(StateMachine stateMachine)
@@ -19,16 +19,22 @@ namespace Controls.States
         
             _playerControls.AttackAction.performed += OnAttackInput;
 
-            _actionManager.DoMeleeAttack();
+            _actionManager.DoMeleeAttack(IsGrounded);
         }
 
         private void OnAttackInput(InputAction.CallbackContext _)
         {
-            if (!_actionManager.CurrentAttackMoveEffect.IsActionDone(base.CurrentDuration))
+            if (CanCombo())
             {
                 WillCombo = true;
             }
         }
+
+        protected virtual bool CanCombo()
+        {
+            return !_actionManager.CurrentAttackMoveEffect.IsActionDone(base.CurrentDuration);
+        }
+
 
         public override void OnUpdate()
         {
@@ -42,7 +48,7 @@ namespace Controls.States
             if (_actionManager.CurrentAttackMoveEffect.IsWithinComboWindow(base.CurrentDuration)
                 && WillCombo)
             {
-                _actionManager.DoMeleeAttack();
+                _actionManager.DoMeleeAttack(IsGrounded);
                 WillCombo = false;
                 base.CurrentDuration = 0;
             }
@@ -50,15 +56,14 @@ namespace Controls.States
             if (_actionManager.CurrentAttackMoveEffect.IsActionDone(base.CurrentDuration))
             {
                 _actionManager.ResetCombo();
-                
-                if (_stateMachine.HasStackedStates())
-                {
-                    _stateMachine.PopState();
-                    return;
-                }
-                
-                _stateMachine.SetStateToMain();
+
+                ChangeToPostComboState();
             }
+        }
+
+        protected virtual void ChangeToPostComboState()
+        {
+            _stateMachine.SetStateToMain();
         }
     
         public override void OnExit()
