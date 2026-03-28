@@ -3,35 +3,39 @@ using Movement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerControls : MonoBehaviour
+namespace Controls
 {
-    [SerializeField] private PlayerMovement _movement;
-    
-    private InputAction _movementAction;
-    private InputAction _jumpAction;
+    public class PlayerControls : MonoBehaviour
+    {
+        [SerializeField] private PlayerMovement _movement;
+        
+        private InputAction _movementAction;
+        private InputAction _jumpAction ;
+        private InputAction _attackAction;
 
-    private void Awake()
-    {
-        _movementAction = InputSystem.actions.FindAction("Move");
-        _jumpAction = InputSystem.actions.FindAction("Jump");
+        public InputAction MovementAction
+        {
+            get => _movementAction ?? InputSystem.actions.FindAction("Move");
+            private set => _movementAction = value;
+        }
 
-        _jumpAction.performed += StartJumping;
-        _jumpAction.canceled += StopJumping;
-    }
+        public InputAction JumpAction
+        {
+            get => _jumpAction ?? InputSystem.actions.FindAction("Jump");
+            private set => _jumpAction  = value;
+        }
 
-    private void Update()
-    {
-        float horizontalMoveDir = _movementAction.ReadValue<Vector2>().x;
-        _movement.Move(horizontalMoveDir);
-    }
-    
-    private void StartJumping(InputAction.CallbackContext _)
-    {
-        _movement.StartJump();
-    }
-    
-    private void StopJumping(InputAction.CallbackContext _)
-    {
-        _movement.StopJump();
+        public InputAction AttackAction
+        {
+            get => _attackAction ?? InputSystem.actions.FindAction("Attack");
+            private set => _attackAction = value;
+        }
+
+        private void Awake()
+        {
+            MovementAction = InputSystem.actions.FindAction("Move");
+            JumpAction = InputSystem.actions.FindAction("Jump");
+            AttackAction = InputSystem.actions.FindAction("Attack");
+        }
     }
 }
